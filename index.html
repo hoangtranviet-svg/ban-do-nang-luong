@@ -35,6 +35,11 @@ body.dark .bt b{color:#7cc4dd}
 .search:focus-within{border-color:var(--p2);background:var(--card)}
 .search input{border:0;outline:0;background:none;font:inherit;font-size:14px;flex:1;min-width:0;color:var(--ink)}
 .search button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:17px;padding:0 2px}
+.srow{display:flex;gap:8px;align-items:stretch}.srow .search{flex:1;min-width:0}
+#q-tinh{flex:none;width:150px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font:inherit;font-size:13px;font-weight:600;color:var(--p);padding:0 6px;cursor:pointer}
+body.dark #q-tinh{color:#7cc4dd}#q-tinh:focus{outline:0;border-color:var(--p2)}
+#layers select.sel2{width:100%;margin:4px 0 2px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink)}
+.lgx{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--ink2)}.lgx i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
 #sugg{list-style:none;margin:6px 0 0;padding:0;max-height:280px;overflow:auto}
 #sugg:empty{display:none}
 #sugg .gt{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.05em;padding:6px 8px 2px;text-transform:uppercase}
@@ -175,11 +180,11 @@ body.dark .kick{color:#7cc4dd}
       <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="10" r="3.6" fill="#f2a541" stroke="#f2a541"/><path d="M12 2.5v1.8M4.5 10h1.8M17.7 10h1.8M6.7 4.7l1.3 1.3M16 6l1.3-1.3"/><path d="M3.5 21h17M6 21v-3h3v3M10.5 21v-5h3v5M15 21v-2.5h3V21"/></svg></div>
       <div class="bt"><b>VN Energy<em>·</em>IP Map</b><span>Bản đồ số Năng lượng &amp; Khu công nghiệp Việt Nam</span></div>
     </button>
-    <div class="search">
+    <div class="srow"><div class="search">
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" placeholder="Tìm KCN, nhà máy, tỉnh, xã…" autocomplete="off">
+      <input id="q" placeholder="Tìm KCN, nhà máy, xã…" autocomplete="off">
       <button id="q-x" class="hide" title="Xoá">×</button>
-    </div>
+    </div><select id="q-tinh" title="Chọn tỉnh, thành phố"><option value="">Toàn quốc (34)</option></select></div>
     <ul id="sugg"></ul>
   </div>
   <div id="panel" class="card">
@@ -262,6 +267,14 @@ body.dark .kick{color:#7cc4dd}
   <label class="row"><input type="checkbox" data-l="dmt" checked>Nhà máy điện mặt trời<span class="sw dot" style="width:15px;height:15px;background:#f2a541;box-shadow:0 0 0 2px #9a5b06 inset"></span></label>
   <label class="row"><input type="checkbox" data-l="td" checked>Thủy điện<span class="sw" style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid #2563eb"></span></label>
   <label class="row"><input type="checkbox" data-l="khac">Nhà máy điện khác (gió, than, khí)<span class="sw dot" style="width:13px;height:13px;background:conic-gradient(#16a34a 0 33%,#44403c 0 66%,#ea580c 0)"></span></label>
+  <div class="sep"></div>
+  <h4>Tiềm năng điện mặt trời</h4>
+  <label class="row"><input type="checkbox" data-l="nx">Mái nhà xưởng KCN – TP.HCM (thí điểm)<span class="sw" style="width:16px;height:12px;border-radius:2px;background:#f97316"></span></label>
+  <label class="row"><input type="checkbox" data-l="hotn">Hồ, hồ chứa ≥ 20 ha (ĐMT nổi)<span class="sw" style="width:16px;height:12px;border-radius:2px;background:#7dd3fc;box-shadow:0 0 0 2px #f2a541 inset"></span></label>
+  <label class="row"><input type="checkbox" data-l="songl">Đoạn sông lớn (rộng ≥ 100 m)<span class="sw ln" style="background:#ea580c"></span></label>
+  <label class="row"><input type="checkbox" id="c-dt">Chỉ hiện hướng Đông–Tây<span class="sw" style="font-size:13px;font-weight:700;color:#ea580c">Đ–T</span></label>
+  <select class="sel2" id="s-trong" title="Lọc mái theo diện tích còn trống"><option value="0">Mái còn trống: bất kỳ</option><option value="2000">Mái còn trống ≥ 2.000 m²</option><option value="5000">Mái còn trống ≥ 5.000 m²</option><option value="10000">Mái còn trống ≥ 10.000 m²</option></select>
+  <div class="lgx" id="lg-pot"><span><i style="background:#f97316"></i>Mái Đông–Tây</span><span><i style="background:#facc15"></i>Mái chéo</span><span><i style="background:#94a3b8"></i>Mái Bắc–Nam</span><span><i style="background:#6d5dfc"></i>Đã có pin 1 phần</span><span><i style="background:#1e3a8a"></i>Đã có pin phần lớn</span><span><i style="background:#ea580c;height:4px"></i>Sông Đông–Tây</span><span><i style="background:#0ea5e9;height:4px"></i>Sông hướng khác</span></div>
   <div class="sep"></div>
   <h4>Hạ tầng giao thông</h4>
   <label class="row"><input type="checkbox" data-l="caotoc" checked>Cao tốc<span class="sw ln" style="background:#e4632d"></span></label>
@@ -444,7 +457,52 @@ function addData(){
   map.addLayer({id:'biendong',type:'symbol',source:'biendong',maxzoom:8,layout:{'text-field':'Biển Đông','text-font':['Noto Sans Italic'],'text-size':['interpolate',['linear'],['zoom'],4,18,7,28],'text-letter-spacing':.25},
     paint:{'text-color':dk()?'#7fb6d1':'#4d86a6','text-halo-color':'rgba(255,255,255,.35)','text-halo-width':1}});
   if($('c-3d').checked) setTerrain(true,false);
+  addPot();
   if(CUR) highlight(CUR); if(NEAR) setNear(NEAR);
+}
+const POT_FILE={nx:'nha_xuong_hcm',hotn:'ho_tiem_nang',songl:'doan_song_lon'}; const POT_ON={nx:false,hotn:false,songl:false}; let POT_EW=false, POT_MIN=0;
+async function ensurePot(k){ const f=POT_FILE[k]; if(!D[f]){ toast('Đang tải lớp dữ liệu…'); D[f]=await get(f+'.geojson')||{type:'FeatureCollection',features:[]}; } addPot(); }
+function potFilter(k){ const a=['all'];
+  if(POT_EW&&k!=='hotn') a.push(['==',['get','huong'],'Đông–Tây']);
+  if(k==='nx'&&POT_MIN) a.push(['>=',['coalesce',['get','dt_con_trong_m2'],0],POT_MIN]);
+  if(SEL&&k!=='nx') a.push(['==',['get','tinh_2025'],SEL]);
+  return a.length>1?a:true; }
+function addPot(){
+  if(!map.isStyleLoaded()&&!map.getLayer('kcn-pt')) return;
+  const before=map.getLayer('kcn-pt')?'kcn-pt':undefined, vis=k=>POT_ON[k]?'visible':'none';
+  if(D.ho_tiem_nang&&!map.getSource('hotn')){ map.addSource('hotn',{type:'geojson',data:D.ho_tiem_nang});
+    map.addLayer({id:'hotn',type:'fill',source:'hotn',filter:potFilter('hotn'),layout:{visibility:vis('hotn')},paint:{'fill-color':['case',['>',['coalesce',['get','dmt_noi_mw'],0],0],'#fbbf24','#38bdf8'],'fill-opacity':.42}},before);
+    map.addLayer({id:'hotn-line',type:'line',source:'hotn',filter:potFilter('hotn'),layout:{visibility:vis('hotn')},paint:{'line-color':['case',['>',['coalesce',['get','dmt_noi_mw'],0],0],'#d97706','#0284c7'],'line-width':['case',['>',['coalesce',['get','dmt_noi_mw'],0],0],2.6,1]}},before); }
+  if(D.doan_song_lon&&!map.getSource('songl')){ map.addSource('songl',{type:'geojson',data:D.doan_song_lon});
+    map.addLayer({id:'songl',type:'line',source:'songl',filter:potFilter('songl'),layout:{visibility:vis('songl'),'line-cap':'round'},paint:{'line-color':['match',['get','huong'],'Đông–Tây','#ea580c','#0ea5e9'],
+      'line-width':['interpolate',['linear'],['zoom'],5,['interpolate',['linear'],['get','rong_tb_m'],100,1,1000,2.5],11,['interpolate',['linear'],['get','rong_tb_m'],100,3,1000,9]],'line-opacity':.85}},before); }
+  if(D.nha_xuong_hcm&&!map.getSource('nx')){ map.addSource('nx',{type:'geojson',data:D.nha_xuong_hcm});
+    const c=['match',['get','hien_trang_pin'],'Đã có pin (phủ phần lớn)','#1e3a8a','Đã có pin một phần','#6d5dfc',['match',['get','huong'],'Đông–Tây','#f97316','Chéo','#facc15','#94a3b8']];
+    map.addLayer({id:'nx',type:'fill',source:'nx',minzoom:9,filter:potFilter('nx'),layout:{visibility:vis('nx')},paint:{'fill-color':c,'fill-opacity':.78}},before);
+    map.addLayer({id:'nx-line',type:'line',source:'nx',minzoom:12,filter:potFilter('nx'),layout:{visibility:vis('nx')},paint:{'line-color':'#fff','line-width':.8}},before); }
+}
+function setPotFilters(){ [['hotn','hotn'],['hotn-line','hotn'],['songl','songl'],['nx','nx'],['nx-line','nx']].forEach(([id,k])=>map.getLayer(id)&&map.setFilter(id,potFilter(k))); }
+function potDetail(id,p){
+  const n=(v,d=0)=>nv(v)!=null?fmt(+v,d):'–';
+  if(id==='nx') return showDetail(`<div class="dh"><div class="kick">Mái nhà xưởng · ${esc(p.kcn)}</div><h2>${esc(nv(p.ten)||'Nhà xưởng '+n(p.dt_m2)+' m²')}</h2>
+    <div class="tags"><span class="tag${String(p.hien_trang_pin).startsWith('Đã có')?'':' w'}">${esc(p.hien_trang_pin)}</span><span class="tag">Trục ${esc(p.huong)} · ${n(p.truc_az)}°</span><span class="tag">Hạng ${n(p.hang_uu_tien)}/${fmt(D.nha_xuong_hcm.features.length)}</span></div>
+    <div class="trust">● Hình khối OSM; hiện trạng pin soát bằng mắt trên ảnh vệ tinh (mái ≥ 5.000 m²)</div><button class="x" onclick="closeDetail()">×</button></div>
+    <div class="dk"><div><span>Mái còn trống</span><b>${n(p.dt_con_trong_m2)}</b><em>m² dùng được</em></div><div><span>Công suất lắp được</span><b>${n(p.mwp_con_lai,2)}</b><em>MWp</em></div><div><span>Sản lượng</span><b>${n(p.mwh_nam)}</b><em>MWh/năm</em></div></div>
+    <ul class="dl"><li>${IC.fac}<div><small>Kích thước mái</small><b>${n(p.dt_m2)} m² · ${n(p.dai_m)} × ${n(p.rong_m)} m</b><div class="s">Dùng được 70% = ${n(p.dt_mai_dung_m2)} m²; đã có pin ~${n(p.dt_da_co_pin_m2)} m²</div></div></li>
+    <li>${IC.sun}<div><small>Bức xạ (PVGIS, nghiêng 10°)</small><b>${n(p.ey_kwh_kwp)} kWh/kWp/năm</b><div class="s">Điểm ưu tiên ${n(p.diem_uu_tien,1)}/100</div></div></li>
+    <li>${IC.pin}<div><small>Tọa độ tâm</small><b>${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}</b><div class="s"><a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">Xem trên OpenStreetMap</a></div></div></li></ul>`);
+  if(id==='hotn'||id==='hotn-line') return showDetail(`<div class="dh"><div class="kick">${esc(p.loai)} · tiềm năng ĐMT nổi</div><h2>${esc(nv(p.ten)||'Hồ chưa có tên')}</h2>
+    <div class="tags"><span class="tag">${esc(p.tinh_2025||'')}</span>${nv(p.dmt_noi_ten)?`<span class="tag">Đã có ĐMT nổi</span>`:'<span class="tag w">Chưa có ĐMT nổi</span>'}<span class="tag">Hạng ${n(p.hang)}</span></div>
+    <div class="trust">● Mặt nước OSM; tiềm năng tính trên 10% diện tích còn lại</div><button class="x" onclick="closeDetail()">×</button></div>
+    <div class="dk"><div><span>Diện tích mặt hồ</span><b>${n(p.dt_ha,1)}</b><em>ha</em></div><div><span>Còn lại</span><b>${n(p.dt_con_lai_ha,1)}</b><em>ha</em></div><div><span>Tiềm năng (10%)</span><b>${n(p.mwp_tiem_nang_10pct,1)}</b><em>MWp · ${n(p.mwh_nam/1000,1)} GWh/năm</em></div></div>
+    <ul class="dl"><li>${IC.sun}<div><small>Điện mặt trời nổi hiện có</small><b>${nv(p.dmt_noi_ten)?esc(p.dmt_noi_ten)+' · '+n(p.dmt_noi_mw,1)+' MW':'Chưa có'}</b><div class="s">${nv(p.dmt_noi_ten)?'Chiếm ~'+n(p.dt_pin_noi_ha,1)+' ha (ước 1 ha/MW)':''}</div></div></li>
+    <li>${IC.fac}<div><small>Kích thước sơ bộ</small><b>${n(p.dai_m)} × ${n(p.rong_m)} m</b></div></li>
+    <li>${IC.pin}<div><small>Tọa độ tâm</small><b>${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}</b><div class="s">Bức xạ ${n(p.ey_kwh_kwp)} kWh/kWp/năm (PVGIS)</div></div></li></ul>`);
+  if(id==='songl') return showDetail(`<div class="dh"><div class="kick">Đoạn sông lớn (2 km)</div><h2>${esc(nv(p.ten)||'Sông chưa có tên')}</h2>
+    <div class="tags"><span class="tag${p.huong==='Đông–Tây'?'':' w'}">Dòng ${esc(p.huong)} · ${n(p.huong_az)}°</span><span class="tag">${esc(p.tinh_2025||'')}</span></div>
+    <div class="trust">● Mặt nước OSM, chia đoạn 2 km; bề rộng là trung bình ước tính</div><button class="x" onclick="closeDetail()">×</button></div>
+    <div class="dk"><div><span>Mặt sông</span><b>${n(p.dt_mat_song_ha,1)}</b><em>ha / đoạn</em></div><div><span>Rộng TB</span><b>${n(p.rong_tb_m)}</b><em>m</em></div><div><span>Tiềm năng (5%)</span><b>${n(p.mwp_tiem_nang_5pct,1)}</b><em>MWp · ${n(p.mwh_nam)} MWh/năm</em></div></div>
+    <ul class="dl"><li>${IC.pin}<div><small>Tọa độ tâm đoạn</small><b>${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}</b><div class="s">Dài ${n(p.dai_m)} m · bức xạ ${n(p.ey_kwh_kwp)} kWh/kWp/năm</div></div></li></ul>`);
 }
 function addXa(before){
   if(map.getLayer('xa-line')) return;
@@ -535,6 +593,9 @@ function openItem(i,fly){
     [IC.port,'Cảng biển gần nhất',i.port?esc(i.port.n):'–',i.port?fmt(i.port.km)+' km đường chim bay':''],
     [IC.air,'Sân bay gần nhất',i.air?esc(i.air.n):'–',i.air?fmt(i.air.km)+' km đường chim bay':''],
     [isK?IC.sun:IC.fac,isK?'Nhà máy ĐMT gần nhất':'Khu, cụm công nghiệp gần nhất',i.near2?`<a href="#" data-go="${i.near2.id}">${esc(i.near2.n)}</a>`:'–',i.near2?fmt(i.near2.km,1)+' km':''],
+    ...(isK&&+p.dmt_5km_so>0?[[IC.sun,'Dự án ĐMT trong / sát KCN (≤ 5 km)',`${fmt(p.dmt_5km_so)} dự án · ${fmt(p.dmt_5km_mw,1)} MW`,esc(p.dmt_5km_ten||'')]]:[]),
+    ...(isK&&nv(p.mai_ha)?[[IC.fac,'Mái nhà xưởng (thí điểm TP.HCM)',`${fmt(p.mai_ha,1)} ha mái · ${fmt(p.so_nha_xuong)} nhà xưởng`,`Đã có pin ~${fmt(p.pin_da_co_ha,1)} ha · mái còn trống dùng được ${fmt(p.mai_trong_ha,1)} ha · ${fmt(p.dt_huong_dt_pct)}% diện tích mái hướng Đông–Tây · dữ liệu nhà mới phủ ${fmt(p.mai_phu_osm_pct)}% diện tích KCN`],
+      [IC.sun,'Tiềm năng ĐMT mái còn lại',`${fmt(p.mwp_con_lai,1)} MWp · ${fmt(p.mwh_nam/1000,1)} GWh/năm`,nv(p.hang_kcn_hcm)?`Hạng ${fmt(p.hang_kcn_hcm)} trong các KCN TP.HCM có dữ liệu mái`:'']]:[]),
     [IC.user,isK?'Chủ đầu tư hạ tầng':'Chủ đầu tư / sở hữu',nv(p.chu_dau_tu)?esc(p.chu_dau_tu):'Chưa có số liệu',''],
     [IC.db,'Nguồn dữ liệu',esc(p.nguon_dl||''),p.osm_url?`<a href="${esc(p.osm_url)}" target="_blank" rel="noopener">Xem trên OpenStreetMap</a>`:'']];
   showDetail(`<div class="dh"><div class="kick">${esc(kick)}</div><h2>${esc(i.name)}</h2>
@@ -586,7 +647,7 @@ function mainBounds(f){
 }
 function selectProvince(code,fly=true){
   const f=D.tinh.features.find(x=>x.properties.code===code);
-  SEL=f?f.properties.name:null; SELCODE=f?code:null; F.tinh=SEL||''; $('f-tinh').value=SEL||'';
+  SEL=f?f.properties.name:null; SELCODE=f?code:null; F.tinh=SEL||''; $('f-tinh').value=SEL||''; $('q-tinh').value=SELCODE||''; if(typeof setPotFilters==='function') setPotFilters();
   if(SEL){ ensureXa(); if(F.vung&&!VUNG[F.vung].includes(SEL)){F.vung='';$('f-vung').value='';} }
   if(map.getSource('mask')){ map.getSource('mask').setData(maskGeo()); map.setFilter('mask-line',['==',['get','name'],SEL||'__']); }
   if(map.getLayer('xa-line')){ const xf=SELCODE?['==',['get','provinceCode'],SELCODE]:true; map.setFilter('xa-line',xf); map.setFilter('xa-hit',xf); map.setLayerZoomRange('xa-line',SELCODE?6:8,24); }
@@ -614,10 +675,11 @@ q.addEventListener('input',()=>{ const v=norm(q.value.trim()); $('q-x').classLis
 q.addEventListener('keydown',e=>{ if(e.key==='Enter'){const li=sg.querySelector('li'); li&&li.click();} if(e.key==='Escape'){q.value='';sg.innerHTML='';} });
 $('q-x').onclick=()=>{q.value='';sg.innerHTML='';$('q-x').classList.add('hide');};
 
-const CL=['dmt','kcn-pt','kcn-fill','td','khac'];
+const CL=['dmt','kcn-pt','td','khac','nx','songl','hotn','kcn-fill'];
 map.on('click',e=>{
   const f=map.queryRenderedFeatures(e.point,{layers:CL.filter(id=>map.getLayer(id))})[0];
-  if(f){ if(f.layer.id==='khac'){ const p=f.properties; showDetail(`<div class="dh"><div class="kick">Nhà máy điện ${esc(p.loai)}</div><h2>${esc(p.ten)}</h2><div class="tags"><span class="tag">${esc(p.tinh_2025)}</span></div><button class="x" onclick="closeDetail()">×</button></div><div class="dk"><div><span>Công suất</span><b>${fmt(p.cong_suat_mw)}</b><em>MW</em></div><div><span>Năm vận hành</span><b>${nv(p.nam_vh)?Math.round(p.nam_vh):'–'}</b></div><div><span>Nguồn</span><em>WRI GPPD</em></div></div>`); return; }
+  if(f){ if(['nx','songl','hotn'].includes(f.layer.id)){ potDetail(f.layer.id,f.properties); return; }
+    if(f.layer.id==='khac'){ const p=f.properties; showDetail(`<div class="dh"><div class="kick">Nhà máy điện ${esc(p.loai)}</div><h2>${esc(p.ten)}</h2><div class="tags"><span class="tag">${esc(p.tinh_2025)}</span></div><button class="x" onclick="closeDetail()">×</button></div><div class="dk"><div><span>Công suất</span><b>${fmt(p.cong_suat_mw)}</b><em>MW</em></div><div><span>Năm vận hành</span><b>${nv(p.nam_vh)?Math.round(p.nam_vh):'–'}</b></div><div><span>Nguồn</span><em>WRI GPPD</em></div></div>`); return; }
     openItem(ITEMS.find(i=>i.id===f.properties._id),false); return; }
   const x=map.getLayer('xa-hit')&&map.queryRenderedFeatures(e.point,{layers:['xa-hit']})[0];
   if(x){ const p=x.properties; new maplibregl.Popup({offset:6}).setLngLat(e.lngLat).setHTML(`<b>${esc(p.fullName)}</b><br><span style="color:#64748b">${esc((D.tinh.features.find(y=>y.properties.code===p.provinceCode)||{properties:{}}).properties.fullName)} · ${fmt(p.areaKm2,1)} km²</span>`).addTo(map); }
@@ -655,7 +717,11 @@ $('bases').onclick=e=>{const b=e.target.closest('button'); if(b) setBase(b.datas
 const LMAP={dmt:['dmt','dmt-lbl'],td:['td'],khac:['khac'],caotoc:['caotoc'],quoclo:['quoclo'],dsat:['dsat'],sanbay:['sanbay'],cang:['cang'],nuoc:['song','ho'],xa:['xa-line'],mau:['tinh-fill']};
 document.querySelectorAll('#layers input[data-l]').forEach(cb=>cb.onchange=()=>{const k=cb.dataset.l;
   if(k==='kcn'||k==='ccn'){ (k==='kcn'?['kcn','kcx','cnc']:['ccn']).forEach(x=>cb.checked?F.kinds.add(x):F.kinds.delete(x)); document.querySelectorAll('#c-kind .chip').forEach(c=>c.classList.toggle('on',F.kinds.has(c.dataset.k))); applyFilter(); return; }
+  if(POT_FILE[k]){ POT_ON[k]=cb.checked; if(cb.checked) ensurePot(k).then(()=>{ potVis(k); if(k==='nx'&&SEL!=='Hồ Chí Minh') selectProvince('79'); }); else potVis(k); return; }
   ON[k]=cb.checked; LMAP[k].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',cb.checked?'visible':'none'));});
+function potVis(k){ ({nx:['nx','nx-line'],hotn:['hotn','hotn-line'],songl:['songl']})[k].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',POT_ON[k]?'visible':'none')); }
+$('c-dt').onchange=e=>{POT_EW=e.target.checked; setPotFilters();};
+$('s-trong').onchange=e=>{POT_MIN=+e.target.value; setPotFilters();};
 $('c-3d').onchange=e=>setTerrain(e.target.checked);
 $('b-3d').onclick=()=>setTerrain(!$('c-3d').checked);
 $('b-home').onclick=()=>selectProvince('');
@@ -668,9 +734,9 @@ function about(){ showDetail(`<div class="dh"><div class="kick">Giới thiệu</
   <div style="padding:12px 18px 0;font-size:13.5px;line-height:1.6">Bản đồ số điện mặt trời, khu công nghiệp, thủy điện và hạ tầng Việt Nam trên nền hành chính 2 cấp (34 tỉnh, thành phố; 3.321 xã, phường, đặc khu). Dữ liệu biên tập trong QGIS và tự cập nhật lên web mỗi 24 giờ.</div>
   <ul class="dl">${[['Ranh giới hành chính','sapnhap.bando.com.vn (NQ 202/2025/QH15, cập nhật 2026)'],['Dân số, diện tích','Bảng đơn vị hành chính 2025'],['Khu, cụm công nghiệp','OpenStreetMap (ODbL), ảnh chụp 08/2026'],
    ['Điện mặt trời','Wikipedia – List of power stations in Vietnam (MOIT 2019); vị trí ước tính theo xã'],['Thủy điện, điện khác','WRI Global Power Plant Database'],['Sông hồ, sân bay, cảng','Global Map Việt Nam v2'],
-   ['Nền bản đồ','OpenStreetMap · OpenMapTiles · OpenFreeMap; ảnh vệ tinh Esri; địa hình AWS Terrain Tiles'],['Khoảng cách','Đường chim bay tới cảng biển, sân bay gần nhất'],['Biên tập','ThS. Trần Việt Hoàng']].map(([a,b])=>`<li>${IC.db}<div><small>${a}</small><b>${b}</b></div></li>`).join('')}</ul>`); }
+   ['Nền bản đồ','OpenStreetMap · OpenMapTiles · OpenFreeMap; ảnh vệ tinh Esri; địa hình AWS Terrain Tiles'],['Khoảng cách','Đường chim bay tới cảng biển, sân bay gần nhất'],['Mái nhà xưởng, hồ, sông','OpenStreetMap qua Geofabrik (18/12/2026); hiện trạng pin mái soát trên ảnh vệ tinh Esri'],['Bức xạ, sản lượng','PVGIS 5.3 (JRC, Ủy ban châu Âu), lưới 0,5°; 0,15 kWp/m² mái dùng được, 1 MWp/ha mặt nước'],['Biên tập','ThS. Trần Việt Hoàng']].map(([a,b])=>`<li>${IC.db}<div><small>${a}</small><b>${b}</b></div></li>`).join('')}</ul>`); }
 function guide(){ showDetail(`<div class="dh"><div class="kick">Hướng dẫn nhanh</div><h2>Cách dùng bản đồ</h2><button class="x" onclick="closeDetail()">×</button></div><ul class="dl">${[
-  ['Tìm kiếm','Gõ tên KCN, nhà máy, tỉnh hoặc xã ở ô tìm kiếm.'],['Bộ lọc','Lọc theo loại, vùng, tỉnh, diện tích, công suất, khoảng cách tới cảng biển, sân bay.'],['Chọn tỉnh','Chọn ở Bộ lọc → Tỉnh, thành: chỉ hiện tỉnh đó, phần còn lại che mờ.'],
+  ['Tìm kiếm','Gõ tên KCN, nhà máy, tỉnh hoặc xã ở ô tìm kiếm.'],['Bộ lọc','Lọc theo loại, vùng, tỉnh, diện tích, công suất, khoảng cách tới cảng biển, sân bay.'],['Chọn tỉnh','Chọn ở ô bên cạnh ô tìm kiếm (hoặc Bộ lọc → Tỉnh, thành): chỉ hiện tỉnh đó, phần còn lại che mờ.'],['Tiềm năng ĐMT','Lớp bản đồ → Tiềm năng điện mặt trời: mái nhà xưởng (TP.HCM), hồ chứa, sông lớn; lọc hướng Đông–Tây và mái còn trống.'],
   ['Tìm quanh đây','Liệt kê đối tượng trong 20 km quanh tâm bản đồ hoặc vị trí của bạn.'],['So sánh','Bấm ⇄ để chọn tối đa 3 đối tượng rồi mở nút So sánh.'],['Chia sẻ','Nút Chia sẻ chép đường dẫn mở thẳng tới đối tượng.'],['Tải CSV','Xuất danh sách đang lọc, mở được bằng Excel.']].map(([a,b])=>`<li>${IC.pin}<div><small>${a}</small><b style="font-weight:500">${b}</b></div></li>`).join('')}</ul>`); }
 $('b-about').onclick=about;
 function csv(){ const H=['Ten','Loai','Tinh_2026','Xa_2026','Vung','Trang_thai','Dien_tich_ha','Cong_suat_MW','Cang_gan_nhat','Km_cang','San_bay_gan_nhat','Km_san_bay','Kinh_do','Vi_do'];
@@ -700,7 +766,9 @@ if(innerWidth<=860) $('legend').classList.add('closed');
     const ten_ngan=String(f.properties.ten||'').replace(/^(Khu công nghiệp|KCN|Cụm công nghiệp|Cụm CN|Khu CN)\s*/i,'')||f.properties.ten;
     return {type:'Feature',properties:{...f.properties,ten_ngan},geometry:{type:'Point',coordinates:[x/best.length,y/best.length]}};})};
   const mw={}; D.dien_mat_troi.features.forEach(f=>{const p=f.properties;if(p.trang_thai==='Đang vận hành'&&p.tinh_2025)mw[p.tinh_2025]=(mw[p.tinh_2025]||0)+(+p.cong_suat_mw||0)}); D.tinh.features.forEach(f=>f.properties.mw=mw[f.properties.name]||0);
-  [...D.tinh.features].sort((a,b)=>a.properties.name.localeCompare(b.properties.name,'vi')).forEach(f=>{const o=document.createElement('option');o.value=f.properties.name;o.textContent=f.properties.fullName;$('f-tinh').appendChild(o)});
+  [...D.tinh.features].sort((a,b)=>a.properties.name.localeCompare(b.properties.name,'vi')).forEach(f=>{const o=document.createElement('option');o.value=f.properties.name;o.textContent=f.properties.fullName;$('f-tinh').appendChild(o);
+    const o2=document.createElement('option');o2.value=f.properties.code;o2.textContent=f.properties.name;$('q-tinh').appendChild(o2);});
+  $('q-tinh').onchange=e=>selectProvince(e.target.value);
   buildItems(); applyFilter(); buildIndex();
   await setBase('sang');
   map.once('idle',()=>{ const h=new URLSearchParams(location.hash.slice(1)); if(h.get('t')) selectProvince(h.get('t')); if(h.get('id')) openItem(ITEMS.find(i=>i.id===h.get('id')),true); });
