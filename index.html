@@ -96,7 +96,7 @@ body.dark .kick{color:#7cc4dd}
 .tag.st.w{background:#fff4e2;color:#a15c00;border-color:#fbd9a4}
 .trust{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--p2);background:var(--p-50);border-radius:20px;padding:3px 10px}
 .x{position:absolute;right:12px;top:12px;width:30px;height:30px;border:0;border-radius:9px;background:var(--bg);cursor:pointer;color:var(--mute);font-size:18px}
-.dk{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .dk div{padding:12px 14px;border-right:1px solid var(--line)}
 .dk div:last-child{border-right:0}
 .dk span{font-size:11.5px;color:var(--mute)}
@@ -479,16 +479,20 @@ function addPot(){
   if(D.nha_xuong_hcm&&!map.getSource('nx')){ map.addSource('nx',{type:'geojson',data:D.nha_xuong_hcm});
     const c=['match',['get','hien_trang_pin'],'Đã có pin (phủ phần lớn)','#1e3a8a','Đã có pin một phần','#6d5dfc',['match',['get','huong'],'Đông–Tây','#f97316','Chéo','#facc15','#94a3b8']];
     map.addLayer({id:'nx',type:'fill',source:'nx',minzoom:9,filter:potFilter('nx'),layout:{visibility:vis('nx')},paint:{'fill-color':c,'fill-opacity':.78}},before);
-    map.addLayer({id:'nx-line',type:'line',source:'nx',minzoom:12,filter:potFilter('nx'),layout:{visibility:vis('nx')},paint:{'line-color':'#fff','line-width':.8}},before); }
+    map.addLayer({id:'nx-line',type:'line',source:'nx',minzoom:12,filter:potFilter('nx'),layout:{visibility:vis('nx')},paint:{'line-color':'#fff','line-width':.8}},before);
+    map.addLayer({id:'nx-lbl',type:'symbol',source:'nx',minzoom:14,filter:potFilter('nx'),layout:{visibility:vis('nx'),
+      'text-field':['format',['number-format',['get','dt_mai_ton_m2'],{locale:'vi-VN','max-fraction-digits':0}],{'font-scale':1},' m²',{'font-scale':.85}],
+      'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],14,10,16,13,18,16],'text-max-width':8,'text-padding':1},
+      paint:{'text-color':'#111827','text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.6}}); }
 }
-function setPotFilters(){ [['hotn','hotn'],['hotn-line','hotn'],['songl','songl'],['nx','nx'],['nx-line','nx']].forEach(([id,k])=>map.getLayer(id)&&map.setFilter(id,potFilter(k))); }
+function setPotFilters(){ [['hotn','hotn'],['hotn-line','hotn'],['songl','songl'],['nx','nx'],['nx-line','nx'],['nx-lbl','nx']].forEach(([id,k])=>map.getLayer(id)&&map.setFilter(id,potFilter(k))); }
 function potDetail(id,p){
   const n=(v,d=0)=>nv(v)!=null?fmt(+v,d):'–';
   if(id==='nx') return showDetail(`<div class="dh"><div class="kick">Mái nhà xưởng · ${esc(p.kcn)}</div><h2>${esc(nv(p.ten)||'Nhà xưởng '+n(p.dt_m2)+' m²')}</h2>
     <div class="tags"><span class="tag${String(p.hien_trang_pin).startsWith('Đã có')?'':' w'}">${esc(p.hien_trang_pin)}</span><span class="tag">Trục ${esc(p.huong)} · ${n(p.truc_az)}°</span><span class="tag">Hạng ${n(p.hang_uu_tien)}/${fmt(D.nha_xuong_hcm.features.length)}</span></div>
     <div class="trust">● Hình khối OSM; hiện trạng pin soát bằng mắt trên ảnh vệ tinh (mái ≥ 5.000 m²)</div><button class="x" onclick="closeDetail()">×</button></div>
-    <div class="dk"><div><span>Mái còn trống</span><b>${n(p.dt_con_trong_m2)}</b><em>m² dùng được</em></div><div><span>Công suất lắp được</span><b>${n(p.mwp_con_lai,2)}</b><em>MWp</em></div><div><span>Sản lượng</span><b>${n(p.mwh_nam)}</b><em>MWh/năm</em></div></div>
-    <ul class="dl"><li>${IC.fac}<div><small>Kích thước mái</small><b>${n(p.dt_m2)} m² · ${n(p.dai_m)} × ${n(p.rong_m)} m</b><div class="s">Dùng được 70% = ${n(p.dt_mai_dung_m2)} m²; đã có pin ~${n(p.dt_da_co_pin_m2)} m²</div></div></li>
+    <div class="dk"><div><span>Diện tích mặt mái tôn</span><b>${n(p.dt_mai_ton_m2)}</b><em>m² (dốc 10%)</em></div><div><span>Mái còn trống</span><b>${n(p.dt_con_trong_m2)}</b><em>m² dùng được</em></div><div><span>Công suất lắp được</span><b>${n(p.mwp_con_lai,2)}</b><em>MWp</em></div><div><span>Sản lượng</span><b>${n(p.mwh_nam)}</b><em>MWh/năm</em></div></div>
+    <ul class="dl"><li>${IC.fac}<div><small>Kích thước mái (hình chiếu bằng)</small><b>${n(p.dt_m2)} m² · ${n(p.dai_m)} × ${n(p.rong_m)} m</b><div class="s">Dùng được 70% = ${n(p.dt_mai_dung_m2)} m²; đã có pin ~${n(p.dt_da_co_pin_m2)} m²</div></div></li>
     <li>${IC.sun}<div><small>Bức xạ (PVGIS, nghiêng 10°)</small><b>${n(p.ey_kwh_kwp)} kWh/kWp/năm</b><div class="s">Điểm ưu tiên ${n(p.diem_uu_tien,1)}/100</div></div></li>
     <li>${IC.pin}<div><small>Tọa độ tâm</small><b>${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}</b><div class="s"><a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">Xem trên OpenStreetMap</a></div></div></li></ul>`);
   if(id==='hotn'||id==='hotn-line') return showDetail(`<div class="dh"><div class="kick">${esc(p.loai)} · tiềm năng ĐMT nổi</div><h2>${esc(nv(p.ten)||'Hồ chưa có tên')}</h2>
@@ -719,7 +723,7 @@ document.querySelectorAll('#layers input[data-l]').forEach(cb=>cb.onchange=()=>{
   if(k==='kcn'||k==='ccn'){ (k==='kcn'?['kcn','kcx','cnc']:['ccn']).forEach(x=>cb.checked?F.kinds.add(x):F.kinds.delete(x)); document.querySelectorAll('#c-kind .chip').forEach(c=>c.classList.toggle('on',F.kinds.has(c.dataset.k))); applyFilter(); return; }
   if(POT_FILE[k]){ POT_ON[k]=cb.checked; if(cb.checked) ensurePot(k).then(()=>{ potVis(k); if(k==='nx'&&SEL!=='Hồ Chí Minh') selectProvince('79'); }); else potVis(k); return; }
   ON[k]=cb.checked; LMAP[k].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',cb.checked?'visible':'none'));});
-function potVis(k){ ({nx:['nx','nx-line'],hotn:['hotn','hotn-line'],songl:['songl']})[k].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',POT_ON[k]?'visible':'none')); }
+function potVis(k){ ({nx:['nx','nx-line','nx-lbl'],hotn:['hotn','hotn-line'],songl:['songl']})[k].forEach(id=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',POT_ON[k]?'visible':'none')); }
 $('c-dt').onchange=e=>{POT_EW=e.target.checked; setPotFilters();};
 $('s-trong').onchange=e=>{POT_MIN=+e.target.value; setPotFilters();};
 $('c-3d').onchange=e=>setTerrain(e.target.checked);
