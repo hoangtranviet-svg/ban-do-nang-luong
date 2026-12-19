@@ -1,0 +1,25 @@
+{
+"type": "FeatureCollection",
+"features": [
+{ "type": "Feature", "properties": { "ten": "Sân bay Na San" }, "geometry": { "type": "Point", "coordinates": [ 104.0258, 21.21797 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Noi Bai" }, "geometry": { "type": "Point", "coordinates": [ 105.80411, 21.22163 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Phu Quoc" }, "geometry": { "type": "Point", "coordinates": [ 103.96285, 10.23733 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Rach Ra" }, "geometry": { "type": "Point", "coordinates": [ 105.14272, 9.95041 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Buon Ma Thuot" }, "geometry": { "type": "Point", "coordinates": [ 108.12397, 12.67071 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Lien Khuong" }, "geometry": { "type": "Point", "coordinates": [ 108.3667, 11.75024 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Pleiku" }, "geometry": { "type": "Point", "coordinates": [ 108.01101, 14.00697 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Phu Cat" }, "geometry": { "type": "Point", "coordinates": [ 109.04248, 13.96188 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Nha Trang" }, "geometry": { "type": "Point", "coordinates": [ 109.18883, 12.23143 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Cam Ranh" }, "geometry": { "type": "Point", "coordinates": [ 109.22024, 12.00453 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Tuy Hoa" }, "geometry": { "type": "Point", "coordinates": [ 109.34211, 13.05049 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Tan Son Nhat" }, "geometry": { "type": "Point", "coordinates": [ 106.65524, 10.81931 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Ca Mau" }, "geometry": { "type": "Point", "coordinates": [ 105.17235, 9.18663 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Con Dao" }, "geometry": { "type": "Point", "coordinates": [ 106.62761, 8.72993 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Vinh" }, "geometry": { "type": "Point", "coordinates": [ 105.66524, 18.75035 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Phu Bai" }, "geometry": { "type": "Point", "coordinates": [ 107.70016, 16.40807 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Da Nang" }, "geometry": { "type": "Point", "coordinates": [ 108.19048, 16.05146 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Dien Bien Phu" }, "geometry": { "type": "Point", "coordinates": [ 103.00301, 21.40323 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Cat Bi" }, "geometry": { "type": "Point", "coordinates": [ 106.72019, 20.82243 ] } },
+{ "type": "Feature", "properties": { "ten": "Sân bay Can Tho" }, "geometry": { "type": "Point", "coordinates": [ 105.71165, 10.07942 ] } }
+]
+}
