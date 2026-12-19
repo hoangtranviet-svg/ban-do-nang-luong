@@ -55,6 +55,11 @@ footer{padding:12px 18px;font-size:11px;color:var(--mute);line-height:1.5;margin
 .modes button.on{background:#fff7ed;border-color:#d97706;color:#9a3412}
 .modes i{font-style:normal;font-size:15px}
 .sub{font-size:11.5px;color:var(--mute);margin-top:7px;line-height:1.45}
+body.sat .lbl-tinh{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 4px #000}
+body.sat .lbl-dao{color:#fde68a;text-shadow:0 0 3px #000,0 0 3px #000}
+.hs{mix-blend-mode:multiply}
+#tsel{font-weight:600}
+#tinfo{font-size:12px;color:var(--mute);margin-top:6px}
 #burger{display:none}
 @media (max-width:760px){
  #app{grid-template-columns:1fr}
@@ -78,15 +83,21 @@ footer{padding:12px 18px;font-size:11px;color:var(--mute);line-height:1.5;margin
     <h2>Chế độ hiển thị</h2>
     <div class="modes" id="modes">
       <button data-m="hc"><i>🗺️</i>Hành chính</button>
-      <button data-m="dh"><i>⛰️</i>Địa hình</button>
+      <button data-m="dh"><i>🛰️</i>Địa hình (vệ tinh)</button>
       <button data-m="hc-kcn"><i>🏭</i>Hành chính + KCN</button>
-      <button data-m="dh-kcn"><i>🏔️</i>Địa hình + KCN</button>
+      <button data-m="dh-kcn"><i>🏔️</i>Vệ tinh + KCN</button>
     </div>
     <div class="sub" id="mode-note"></div>
   </section>
 
   <section>
-    <h2>Tổng quan</h2>
+    <h2>Tỉnh / thành phố</h2>
+    <select id="tsel"><option value="">Toàn quốc (34 tỉnh, thành phố)</option></select>
+    <div id="tinfo">Chọn một tỉnh để chỉ hiện tỉnh đó, các vùng khác được che mờ.</div>
+  </section>
+
+  <section>
+    <h2>Tổng quan <span id="s-scope" style="text-transform:none;letter-spacing:0;font-weight:500">· toàn quốc</span></h2>
     <div class="stats">
       <div class="stat"><b id="s-dmt">–</b><span>Nhà máy ĐMT vận hành</span></div>
       <div class="stat"><b id="s-mw">–</b><span>MW đang vận hành</span></div>
@@ -123,7 +134,9 @@ footer{padding:12px 18px;font-size:11px;color:var(--mute);line-height:1.5;margin
     <select id="base">
       <option value="none">Chỉ nền hành chính</option>
       <option value="light">Nền sáng (CARTO)</option>
+      <option value="sat3d">Ảnh vệ tinh + bóng đổ địa hình (Esri)</option>
       <option value="sat">Ảnh vệ tinh (Esri)</option>
+      <option value="s2">Ảnh Sentinel-2 không mây 2020 (EOX)</option>
       <option value="topo">Địa hình (OpenTopoMap)</option>
       <option value="relief">Địa hình bóng đổ (Esri)</option>
     </select>
@@ -157,7 +170,11 @@ L.control.scale({imperial:false}).addTo(map);
 // ---------- Bản đồ nền ----------
 const bases = {
   light: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap, © CARTO',subdomains:'abcd'}),
-  sat:   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Ảnh: Esri, Maxar'}),
+  sat:   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Ảnh: Esri, Maxar, Earthstar Geographics',maxNativeZoom:18,maxZoom:18}),
+  sat3d: L.layerGroup([
+          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Ảnh: Esri, Maxar, Earthstar Geographics',maxNativeZoom:18,maxZoom:18}),
+          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{attribution:'Bóng đổ: Esri',className:'hs',opacity:.55,maxNativeZoom:16,maxZoom:18})]),
+  s2:    L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',{attribution:'Sentinel-2 cloudless 2020 © EOX IT Services (dữ liệu Copernicus Sentinel 2020)',maxNativeZoom:15,maxZoom:18}),
   topo:  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenTopoMap (CC-BY-SA), SRTM',maxZoom:17}),
   relief:L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',{attribution:'Địa hình: Esri',maxNativeZoom:13,maxZoom:17}),
           L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',{opacity:.55,maxNativeZoom:8,maxZoom:17})])
@@ -165,11 +182,11 @@ const bases = {
 let curBase=null;
 document.getElementById('base').onchange = e => {
   if(curBase) map.removeLayer(curBase);
-  curBase = bases[e.target.value]||null; if(curBase) curBase.addTo(map).bringToBack();
+  curBase = bases[e.target.value]||null; if(curBase){ curBase.addTo(map); curBase.bringToBack && curBase.bringToBack(); }
 };
 
 // ---------- Panes (thứ tự chồng lớp) ----------
-[['tinh',300],['xa',310],['nuoc',330],['gt',340],['vien',360],['diem',600],['nhan',650]].forEach(([n,z])=>{map.createPane(n).style.zIndex=z});
+[['tinh',300],['xa',310],['nuoc',330],['gt',340],['vien',360],['mask',450],['diem',600],['kcn',620],['nhan',650]].forEach(([n,z])=>{map.createPane(n).style.zIndex=z});
 map.getPane('nhan').style.pointerEvents='none';
 
 const info = document.getElementById('info');
@@ -195,7 +212,10 @@ function colorFor(v){
   let i=0; while(i<breaks.length && v>breaks[i]) i++; return r[i];
 }
 const tval = p => chorField==='mw' ? (mwByProv[p.name]||0) : p[chorField];
-function styleTinh(f){const t=!!curBase;return{pane:'tinh',color:t?'#7f1d1d':'#57534e',weight:t?1.8:1.4,fillColor:colorFor(tval(f.properties)),fillOpacity:t?(chorField!=='none'?.45:0):.85}}
+let SEL=null, SELCODE=null; // tỉnh đang chọn
+function styleTinh(f){const t=!!curBase, sat=document.body.classList.contains('sat'), sel=SEL&&f.properties.name===SEL;
+  if(SEL&&!sel) return{pane:'tinh',opacity:0,fillOpacity:0};
+  return{pane:'tinh',color:sat?'#facc15':(t?'#7f1d1d':'#57534e'),weight:sel?(sat?2.6:2.2):(sat?1.6:(t?1.8:1.4)),fillColor:colorFor(tval(f.properties)),fillOpacity:t?(chorField!=='none'?.45:0):.85}}
 function legend(){
   const el=document.getElementById('legend');
   if(chorField==='none'){el.innerHTML='';return}
@@ -209,7 +229,7 @@ function recolor(){
   tinhLayer && tinhLayer.setStyle(styleTinh); legend();
 }
 document.getElementById('chor').onchange=recolor;
-document.getElementById('base').addEventListener('change',()=>tinhLayer&&tinhLayer.setStyle(styleTinh));
+document.getElementById('base').addEventListener('change',e=>{document.body.classList.toggle('sat',['sat','sat3d','s2'].includes(e.target.value));tinhLayer&&tinhLayer.setStyle(styleTinh)});
 
 // ---------- Ký hiệu điểm ----------
 const svgIcon = (svg, s=22) => L.divIcon({className:'',html:svg,iconSize:[s,s],iconAnchor:[s/2,s/2],popupAnchor:[0,-s/2]});
@@ -238,17 +258,17 @@ function kcnPopup(p){return popupTbl('🏭 '+(p.ten||'Khu công nghiệp'),[['Lo
   ['ĐMT mái nhà',p.dmt_mai_nha_mw?fmt(p.dmt_mai_nha_mw,2)+' MW':''],['Chủ đầu tư',esc(p.chu_dau_tu)],['Trạng thái',esc(p.trang_thai)],['Hình học',esc(p.hinh_hoc_goc)],
   ['Nguồn',esc(p.nguon_dl)+(p.osm_url?` · <a href="${esc(p.osm_url)}" target="_blank" rel="noopener">OSM</a>`:'')]])}
 function kcnLayer(fc){
-  const poly=L.geoJSON(fc,{pane:'diem',style:f=>{const c=KCN_COL[f.properties.loai]||'#7c3aed';return{pane:'diem',color:c,weight:1.4,fillColor:c,fillOpacity:.35}},
+  const poly=L.geoJSON(fc,{pane:'kcn',style:f=>{const c=KCN_COL[f.properties.loai]||'#7c3aed',sat=document.body.classList.contains('sat');return{pane:'kcn',color:sat?'#fff':c,weight:sat?1.6:1.4,fillColor:c,fillOpacity:sat?.55:.35}},
     onEachFeature:(f,l)=>{l.bindPopup(kcnPopup(f.properties));l.bindTooltip(esc(f.properties.ten),{sticky:true})}});
   const pts=L.layerGroup();
   fc.features.forEach(f=>{const c=KCN_COL[f.properties.loai]||'#7c3aed', cluster=f.properties.loai==='Cụm công nghiệp';
     const ll=L.geoJSON(f).getBounds().getCenter();
-    pts.addLayer(L.marker(ll,{pane:'diem',icon:L.divIcon({className:'',iconSize:[cluster?10:14,cluster?10:14],
+    pts.addLayer(L.marker(ll,{pane:'kcn',icon:L.divIcon({className:'',iconSize:[cluster?10:14,cluster?10:14],
       html:`<div style="width:${cluster?10:14}px;height:${cluster?10:14}px;background:${c};border:1.5px solid #fff;border-radius:3px;box-shadow:0 0 0 .5px #0006"></div>`})})
       .bindPopup(kcnPopup(f.properties)).bindTooltip(esc(f.properties.ten),{direction:'top'}));});
   const g=L.layerGroup(); const sync=()=>{ if(!map.hasLayer(g)) return; const z=map.getZoom();
-    if(z>=11){g.removeLayer(pts);g.addLayer(poly)} else {g.removeLayer(poly);g.addLayer(pts)} };
-  g.on('add',()=>setTimeout(sync,0)); map.on('zoomend',sync); return g;
+    if(z>=10){g.removeLayer(pts);g.addLayer(poly)} else {g.removeLayer(poly);g.addLayer(pts)} };
+  g.on('add',()=>{map.on('zoomend',sync);setTimeout(sync,0)}); g.on('remove',()=>map.off('zoomend',sync)); return g;
 }
 function tdLayer(fc){
   return L.geoJSON(fc,{pane:'diem',pointToLayer:(f,ll)=>L.marker(ll,{icon:ICON.td,pane:'diem'}),
@@ -325,15 +345,17 @@ function addToggle(id,name,sw,on,count){
 
   // Nhãn tỉnh
   const labels=L.layerGroup().addTo(map);
-  tinh.features.forEach(f=>{
+  function drawLabels(){ labels.clearLayers();
+  tinh.features.filter(f=>!SEL||f.properties.name===SEL).forEach(f=>{
     const lyr=L.geoJSON(f); let c=lyr.getBounds().getCenter();
     const fix={'Đà Nẵng':[15.95,108.1],'Khánh Hoà':[12.3,108.95],'Hải Phòng':[20.85,106.55],'Hồ Chí Minh':[10.95,106.75],'Quảng Ninh':[21.15,107.25],'An Giang':[10.3,105.3]};
     if(fix[f.properties.name]) c=L.latLng(fix[f.properties.name]);
     L.tooltip({permanent:true,direction:'center',className:'lbl',pane:'nhan'}).setLatLng(c).setContent(`<span class="lbl-tinh">${esc(f.properties.name)}</span>`).addTo(labels);
   });
   [['QĐ. Hoàng Sa<br><small>(TP. Đà Nẵng)</small>',16.5,112.1],['QĐ. Trường Sa<br><small>(Tỉnh Khánh Hoà)</small>',9.6,114.5]].forEach(([t,a,b])=>
-    L.tooltip({permanent:true,direction:'center',className:'lbl',pane:'nhan'}).setLatLng([a,b]).setContent(`<span class="lbl-dao">${t}</span>`).addTo(labels));
-  map.on('zoomend',()=>{const z=map.getZoom(); z<5.25||z>9.5?map.removeLayer(labels):map.addLayer(labels)});
+    (!SEL||t.includes(SEL)) && L.tooltip({permanent:true,direction:'center',className:'lbl',pane:'nhan'}).setLatLng([a,b]).setContent(`<span class="lbl-dao">${t}</span>`).addTo(labels)); }
+  drawLabels();
+  map.on('zoomend',()=>{const z=map.getZoom(); (z<5.25||z>(SEL?11:9.5))?map.removeLayer(labels):map.addLayer(labels)});
 
   // Lớp chuyên đề
   DEFS.forEach(d=>{
@@ -347,16 +369,17 @@ function addToggle(id,name,sw,on,count){
   const xaLab=addToggle('xa','Ranh giới xã/phường (tự hiện khi phóng to)','<span class="sw" style="border:1.5px dashed #78716c;background:#fff"></span>',true,'3.321');
   overlays.xa=L.layerGroup(); let xaLoaded=false, xaWanted=true;
   xaLab.querySelector('input').onchange=e=>{xaWanted=e.target.checked;syncXa()};
+  function rebuildXa(){ if(!D.xa) return; overlays.xa.clearLayers(); xaLoaded=false; loadXa(); }
   async function loadXa(){ if(xaLoaded) return; xaLoaded=true;
     document.getElementById('capnhat').dataset.t=document.getElementById('capnhat').textContent;
-    D.xa=await get('xa.geojson');
-    xaLayer=L.geoJSON(D.xa,{style:{pane:'xa',color:'#78716c',weight:.7,dashArray:'3 2',fill:true,fillOpacity:0},
+    D.xa=D.xa||await get('xa.geojson');
+    xaLayer=L.geoJSON(D.xa,{filter:f=>!SELCODE||f.properties.provinceCode===SELCODE,style:()=>{const sat=document.body.classList.contains('sat');return{pane:'xa',color:sat?'#fff':'#78716c',opacity:sat?.7:1,weight:.7,dashArray:'3 2',fill:true,fillOpacity:0}},
       onEachFeature:(f,l)=>{l.on('click',e=>{L.DomEvent.stopPropagation(e);const p=f.properties;const t=D.tinh.features.find(x=>x.properties.code===p.provinceCode)?.properties;
         showInfo(p.fullName,[['Mã ĐVHC',p.code],['Loại',esc(p.loai)],['Thuộc',esc(t?.fullName)],['Diện tích',fmt(p.areaKm2,2)+' km²']]);
         l.setStyle({weight:2.5,color:'#b45309',dashArray:null}); setTimeout(()=>xaLayer.resetStyle(l),1800);});
         l.bindTooltip(esc(f.properties.fullName),{sticky:true})}});
     overlays.xa.addLayer(xaLayer); buildIndex(); }
-  function syncXa(){ const show=xaWanted && map.getZoom()>=8.5; if(show){loadXa();map.addLayer(overlays.xa)} else map.removeLayer(overlays.xa) }
+  function syncXa(){ const show=xaWanted && map.getZoom()>=(SELCODE?6.5:8.5); if(show){loadXa();map.addLayer(overlays.xa)} else map.removeLayer(overlays.xa) }
   map.on('zoomend',syncXa);
 
   // ---------- Tìm kiếm ----------
@@ -380,20 +403,75 @@ function addToggle(id,name,sw,on,count){
         if(window.innerWidth<760) document.querySelector('aside').classList.remove('open');};
       sg.appendChild(li)})});
 
+  // ---------- Chọn tỉnh ----------
+  const tsel=document.getElementById('tsel');
+  [...tinh.features].sort((a,b)=>a.properties.name.localeCompare(b.properties.name,'vi')).forEach(f=>{
+    const o=document.createElement('option'); o.value=f.properties.code; o.textContent=f.properties.fullName||f.properties.name; tsel.appendChild(o);});
+  const maskLayer=L.layerGroup().addTo(map);
+  const THEMATIC=['dien_mat_troi','khu_cong_nghiep','dap_thuy_dien','nha_may_dien_khac'];
+  function mainBounds(f){ // bỏ qua đảo xa (Hoàng Sa, Trường Sa) khi phóng tới tỉnh
+    const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+    let best=null,ba=0; polys.forEach(pg=>{const b=L.latLngBounds(pg[0].map(c=>[c[1],c[0]]));const a=(b.getEast()-b.getWest())*(b.getNorth()-b.getSouth());if(a>ba){ba=a;best=b}});
+    let all=best; polys.forEach(pg=>{const b=L.latLngBounds(pg[0].map(c=>[c[1],c[0]]));if(best.pad(1.5).contains(b))all=all.extend(b)}); return all;
+  }
+  function updateStats(){
+    const inS=f=>!SEL||f.properties.tinh_2025===SEL;
+    const dmt=(D.dien_mat_troi?.features||[]).filter(inS), dop=dmt.filter(f=>!f.properties.trang_thai||f.properties.trang_thai==='Đang vận hành');
+    document.getElementById('s-dmt').textContent=fmt(dop.length);
+    document.getElementById('s-mw').textContent=fmt(dop.reduce((s,f)=>s+(+f.properties.cong_suat_mw||0),0));
+    document.getElementById('s-kcn').textContent=fmt((D.khu_cong_nghiep?.features||[]).filter(inS).filter(f=>f.properties.loai!=='Cụm công nghiệp').length);
+    document.getElementById('s-td').textContent=fmt((D.dap_thuy_dien?.features||[]).filter(inS).length);
+    document.getElementById('s-scope').textContent='· '+(SEL||'toàn quốc');
+    THEMATIC.forEach(id=>{const c=TOG[id]?.parentElement.querySelector('.cnt'); if(c&&D[id]) c.textContent=fmt(D[id].features.filter(inS).length)});
+  }
+  function drawMask(){
+    maskLayer.clearLayers(); if(!SEL) return;
+    const f=tinh.features.find(x=>x.properties.name===SEL);
+    const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+    const holes=polys.map(pg=>pg[0].map(c=>[c[1],c[0]]));
+    const sat=document.body.classList.contains('sat');
+    L.polygon([[[-15,75],[-15,150],[45,150],[45,75]],...holes],{pane:'mask',stroke:false,fillColor:sat?'#0b1220':'#f1f5f9',fillOpacity:sat?.72:.93,interactive:true,bubblingMouseEvents:false}).addTo(maskLayer);
+    L.geoJSON(f,{pane:'mask',style:{color:sat?'#facc15':'#7c2d12',weight:3,fill:false},interactive:false}).addTo(maskLayer);
+  }
+  function rebuildThematic(){
+    THEMATIC.forEach(id=>{const d=DEFS.find(x=>x.id===id); if(!D[id]) return; const on=TOG[id]?.checked;
+      if(overlays[id]) map.removeLayer(overlays[id]);
+      overlays[id]=d.make(SEL?{type:'FeatureCollection',features:D[id].features.filter(x=>x.properties.tinh_2025===SEL)}:D[id]);
+      if(on) overlays[id].addTo(map);});
+  }
+  function selectProvince(code,fly=true){
+    const f=tinh.features.find(x=>x.properties.code===code);
+    SEL=f?f.properties.name:null; SELCODE=f?code:null; tsel.value=f?code:'';
+    rebuildThematic(); tinhLayer.setStyle(styleTinh); drawMask(); drawLabels(); updateStats(); rebuildXa(); syncXa();
+    if(f){ const p=f.properties;
+      document.getElementById('tinfo').textContent=`${p.fullName||p.name} · ${fmt(p.dien_tich_km2)} km² · ${fmt(p.dan_so_2025)} người · ${p.so_dvhc_xa||''}`;
+      if(fly) map.fitBounds(mainBounds(f),{padding:[25,25]});
+      tinhLayer.eachLayer(l=>{if(l.feature.properties.code===code) l.fire('click')});
+    } else { document.getElementById('tinfo').textContent='Chọn một tỉnh để chỉ hiện tỉnh đó, các vùng khác được che mờ.'; if(fly) map.setView([16.2,108.6],5.75); }
+    writeHash();
+  }
+  tsel.onchange=()=>selectProvince(tsel.value);
+  let MODE='hc';
+  function writeHash(){ try{history.replaceState(null,'','#'+MODE+(SELCODE?'&t='+SELCODE:''))}catch(e){} }
+
   // ---------- Chế độ hiển thị ----------
-  const NOTE={hc:'Nền hành chính 2 cấp, tô màu theo chỉ tiêu đã chọn.',dh:'Nền địa hình (OpenTopoMap: đường bình độ, bóng đổ); ranh giới tỉnh, xã vẽ đè.',
-    'hc-kcn':'Nền hành chính + khu công nghiệp. Phóng to ≥ 11 để thấy ranh giới từng KCN.','dh-kcn':'Nền địa hình + khu công nghiệp. Phóng to ≥ 11 để thấy ranh giới từng KCN.'};
+  const NOTE={hc:'Nền hành chính 2 cấp, tô màu theo chỉ tiêu đã chọn.',dh:'Ảnh vệ tinh (Esri World Imagery) phủ bóng đổ địa hình; ranh giới tỉnh, xã vẽ đè.',
+    'hc-kcn':'Nền hành chính + khu công nghiệp. Phóng to ≥ 10 để thấy ranh giới từng KCN.','dh-kcn':'Ảnh vệ tinh + bóng đổ địa hình, khu công nghiệp nằm trên cùng. Phóng to ≥ 10 để thấy ranh giới từng KCN.'};
   function setMode(m){
     const dh=m.startsWith('dh'), kcn=m.endsWith('kcn');
     document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-    const bs=document.getElementById('base'); bs.value=dh?'topo':'none'; bs.onchange({target:bs});
+    MODE=m; document.body.classList.toggle('sat',dh);
+    const bs=document.getElementById('base'); bs.value=dh?'sat3d':'none'; bs.onchange({target:bs});
     const cs=document.getElementById('chor'); if(dh) cs.value='none'; else if(cs.value==='none') cs.value='mat_do_2025'; recolor();
     setLayer('khu_cong_nghiep',kcn);
     document.getElementById('mode-note').textContent=NOTE[m];
-    try{history.replaceState(null,'','#'+m)}catch(e){}
+    drawMask(); if(xaLayer) xaLayer.setStyle(xaLayer.options.style); rebuildThematic();
+    writeHash();
   }
   document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-  setMode(NOTE[location.hash.slice(1)]?location.hash.slice(1):'hc');
+  const H=new URLSearchParams(location.hash.slice(1).replace(/^([a-z-]+)/,'m=$1'));
+  setMode(NOTE[H.get('m')]?H.get('m'):'hc');
+  if(H.get('t')) selectProvince(H.get('t'));
 })();
 </script>
 </body>
