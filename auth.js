@@ -4,8 +4,9 @@ const ADMIN = 'tranviethoanggeo@gmail.com';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const gate = document.createElement('div'); gate.id = 'gate'; document.body.appendChild(gate);
-const LOGO = `<div class="g-logo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="9" r="3.2"/><path d="M12 2.5v1.6M12 14v1.6M5.5 9H3.9M20.1 9h-1.6M7.4 4.4l1.1 1.1M16.6 4.4l-1.1 1.1"/><path d="M4 21l2.5-4.5h11L20 21Z"/></svg></div>`;
-function screen(html) { gate.classList.remove('hide'); gate.innerHTML = `<div class="g-card">${LOGO}<h1>VN Energy·IP Map</h1><p class="g-sub">Bản đồ số Năng lượng &amp; Khu công nghiệp Việt Nam</p>${html}<p class="g-foot">Biên tập: ThS. Trần Việt Hoàng</p></div>`; }
+function screen(html) { gate.classList.remove('hide'); gate.innerHTML = `<div class="g-wrap"><header class="g-hero"><p class="g-eye">VN Energy IP Map</p><h1><span>Bản đồ.</span> <span class="gr">Năng lượng.</span></h1><p class="g-lead">Điện mặt trời, khu công nghiệp và hạ tầng Việt Nam trên một bản đồ tương tác.</p></header>
+<div class="g-card">${html}</div>
+<div class="g-pills"><span>Khu công nghiệp</span><span>Điện mặt trời</span><span>Mái nhà xưởng</span><span>Hồ và sông lớn</span><span>Ảnh vệ tinh</span></div><p class="g-foot">Biên tập: ThS. Trần Việt Hoàng</p></div>`; }
 const msg = (t, ok) => { const m = $('g-msg'); if (m) { m.textContent = t; m.className = 'g-msg' + (ok ? ' ok' : ''); } };
 const VI = {
   'auth/invalid-credential': 'Email hoặc mật khẩu không đúng.', 'auth/wrong-password': 'Mật khẩu không đúng.', 'auth/user-not-found': 'Chưa có tài khoản với email này.',
