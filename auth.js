@@ -16,7 +16,7 @@ const VI = {
 };
 const err = e => VI[e?.code] || (e?.message || String(e));
 
-let CFG = null, started = false, signingUp = false;
+let CFG = null, started = false, signingUp = false, poll = 0;
 try { CFG = (await import('./firebase-config.js')).default; } catch (e) { CFG = null; }
 if (!CFG || !CFG.apiKey) {
   screen(`<p class="g-msg">Web đang được cài đặt đăng nhập. Vui lòng quay lại sau.</p>`);
@@ -69,14 +69,22 @@ function waitScreen(title, text, verify) {
   screen(`<h2 class="g-h2">${title}</h2><p class="g-text">${text}</p>${verify ? '<button class="g-btn" id="g-ver">Gửi lại thư xác minh</button><button class="g-btn alt" id="g-chk">Tôi đã xác minh</button>' : '<button class="g-btn alt" id="g-chk">Kiểm tra lại</button>'}
   <button class="g-link" id="g-out">Đăng xuất</button><p id="g-msg" class="g-msg"></p>`);
   $('g-out').onclick = () => A.signOut(auth).then(() => location.reload());
-  $('g-chk').onclick = async () => { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); route(auth.currentUser); };
-  if (verify) $('g-ver').onclick = async () => { try { await A.sendEmailVerification(auth.currentUser); msg('Đã gửi thư xác minh tới ' + auth.currentUser.email, true); } catch (x) { msg(err(x)); } };
+  clearInterval(poll);
+  const check = async silent => { const u = auth.currentUser; if (!u) return clearInterval(poll);
+    if (!silent) msg('Đang kiểm tra…', true);
+    try { await u.reload();
+      if (verify && !u.emailVerified) { if (!silent) msg('Firebase vẫn ghi email này chưa xác minh. Mở thư từ noreply@vn-energy-map.firebaseapp.com và bấm liên kết trong thư.'); return; }
+      if (verify) { clearInterval(poll); await u.getIdToken(true); route(u); } else if (!silent) route(u);
+    } catch (x) { if (!silent) msg(err(x)); } };
+  $('g-chk').onclick = () => check(false);
+  if (verify) poll = setInterval(() => check(true), 5000);
+  if (verify) $('g-ver').onclick = async () => { try { await A.sendEmailVerification(auth.currentUser); msg('Đã gửi thư xác minh tới ' + auth.currentUser.email + '. Dùng thư mới nhất, xem cả mục Spam.', true); } catch (x) { msg(err(x)); } };
 }
 
 async function route(u) {
   if (!u) return showLogin();
   if ((u.email || '').toLowerCase() === ADMIN && !u.emailVerified)
-    return waitScreen('Xác minh email quản trị', `Tài khoản quản trị cần xác minh email trước khi dùng. Mở hộp thư <b>${esc(u.email)}</b>, bấm vào liên kết xác minh của Firebase, rồi bấm "Tôi đã xác minh".`, true);
+    return waitScreen('Xác minh email quản trị', `Mở hộp thư <b>${esc(u.email)}</b>, tìm thư từ <b>noreply@vn-energy-map.firebaseapp.com</b> (xem cả mục Spam) và bấm liên kết trong thư. Trang này sẽ tự mở khi xác minh xong.`, true);
   let p;
   try { p = await createProfile(u); } catch (x) { return waitScreen('Không đọc được hồ sơ', esc(err(x))); }
   const admin = isAdminUser(u);

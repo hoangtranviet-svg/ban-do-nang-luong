@@ -808,6 +808,6 @@ window.startApp=async()=>{ if(window.__started) return; window.__started=1;
   map.once('idle',()=>{ const h=new URLSearchParams(location.hash.slice(1)); if(h.get('t')) selectProvince(h.get('t')); if(h.get('id')) openItem(ITEMS.find(i=>i.id===h.get('id')),true); });
 };
 </script>
-<script type="module" src="auth.js?v=6"></script>
+<script type="module" src="auth.js?v=7"></script>
 </body>
 </html>
